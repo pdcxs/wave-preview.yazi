@@ -71,7 +71,7 @@ function M:preload(job)
 	)
 
 	local cmd = string.format(
-		'ffmpeg -i "%s" -filter_complex "%s" -map "[v]" -frames:v 1 -y "%s"',
+		'ffmpeg -i "%s" -filter_complex "%s" -map "[v]" -frames:v 1 -y "%s" 2>nul >nul',
 		real_path,
 		filter_complex,
 		png_path
