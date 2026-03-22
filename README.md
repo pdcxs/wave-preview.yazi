@@ -2,11 +2,14 @@
 
 Preview waveforms of audio files in [Yazi](https://github.com/sxyazi/yazi).
 
+**Only Support Windows Platform!**
+
 Inspired by [audio-preview.yazi](https://github.com/gesellkammer/audio-preview.yazi), but this plugin view waveforms and only requires `ffmpeg`.
 
 ## Requirements
 
 - `ffmpeg`
+- `Timew New Roman` Font
 
 ## Installation
 
