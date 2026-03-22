@@ -65,27 +65,46 @@ function M:preload(job)
 	ya.err("Duration: " .. duration_str)
 
 	local duration_escaped = duration_str:gsub(":", "\\:")
+
+	local font_path_escaped = "C\\\\:/Windows/Fonts/times.ttf"
+
 	local filter_complex = string.format(
-		"color=c=black:s=800x200[bg];[0:a]showwavespic=s=800x200:colors=cyan[wave];[bg][wave]overlay,drawtext=fontfile=C\\\\:/Windows/Fonts/times.ttf:fontcolor=white:fontsize=28:text='Duration\\: %s':x=(w-text_w)-10:y=(h-text_h)-10[v]",
+		"color=c=black:s=800x200[bg];[0:a]showwavespic=s=800x200:colors=cyan[wave];[bg][wave]overlay,drawtext=fontfile=%s:fontcolor=white:fontsize=28:text='Duration\\: %s':x=(w-text_w)-10:y=(h-text_h)-10[v]",
+		font_path_escaped,
 		duration_escaped
 	)
 
-	local cmd = string.format(
-		'ffmpeg -i "%s" -filter_complex "%s" -map "[v]" -frames:v 1 -y "%s" 2>nul >nul',
-		real_path,
-		filter_complex,
-		png_path
-	)
-	ya.err("Executing: " .. cmd)
+	local ffmpeg = Command("ffmpeg")
+		:arg("-i")
+		:arg(real_path)
+		:arg("-filter_complex")
+		:arg(filter_complex)
+		:arg("-map")
+		:arg("[v]")
+		:arg("-frames:v")
+		:arg("1")
+		:arg("-y")
+		:arg(png_path)
+		:stdout(Command.PIPED)
+		:stderr(Command.PIPED)
+		:spawn()
 
-	local ok = os.execute(cmd)
-	if ok then
-		ya.err("Generation done: png written with duration overlay")
-		return 1
-	else
-		ya.err("ffmpeg failed, exit code: " .. tostring(ok))
+	if not ffmpeg then
+		ya.err("Spawn ffmpeg failed")
 		return 2
 	end
+
+	local out = ffmpeg:wait_with_output()
+	if not out or not out.status.success then
+		ya.err("ffmpeg failed, exit code: " .. (out and out.status.code or "nil"))
+		if out and out.stderr then
+			ya.err("ffmpeg stderr:\n" .. out.stderr)
+		end
+		return 2
+	end
+
+	ya.err("ffmpeg succeeded")
+	return 1
 end
 
 function M:peek(job)
